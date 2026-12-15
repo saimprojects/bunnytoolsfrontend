@@ -14,8 +14,8 @@ export default function Hero() {
   return (
     <section className="store-hero" aria-labelledby="store-hero-title">
       <div className="store-hero__content">
-        <h1 id="store-hero-title">
-          Premium Subscription from Bunny Tools.
+        <h1 id="store-hero-title" aria-label="Go pro with Bunny Tools">
+          Go pro with
           <span className="store-hero__phrases" aria-hidden="true">
             {heroPhrases.map((phrase, index) => (
               <span className="store-hero__phrase" key={phrase} style={{ '--phrase-index': index }}>
@@ -24,7 +24,7 @@ export default function Hero() {
             ))}
           </span>
         </h1>
-        <p className="store-hero__summary">Subscriptions for AI, design, and video.</p>
+        <p className="store-hero__summary">AI, design &amp; video subscriptions.</p>
         <div className="store-hero__actions">
           <Link to="/products" className="store-hero__browse">
             Browse plans
