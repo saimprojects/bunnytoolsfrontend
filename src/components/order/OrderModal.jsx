@@ -1,21 +1,48 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  X, 
-  Building2, 
-  CreditCard, 
-  Upload, 
-  AlertCircle, 
-  CheckCircle2,
-  AlertTriangle,
-  ChevronRight,
-  ChevronLeft,
-  User,
-  Mail,
-  Phone,
-  Check,
-  Edit2
+import { useState, useEffect } from 'react';
+import {
+  X, Building2, CreditCard, Upload, AlertCircle, ChevronRight, ChevronLeft,
+  User, Mail, Phone, Check, Edit2, LoaderCircle,
 } from 'lucide-react';
 import { createOrder } from '../../api/api';
+import { formatProductPrice } from '../products/productAvailability';
+import CheckoutDialog from './CheckoutDialog';
+
+const steps = ['Bank', 'Payment', 'Details', 'Confirm'];
+const titles = ['Choose a payment method', 'Add payment proof', 'Your contact details', 'Review your order'];
+
+function Field({ icon, name, label, error, ...props }) {
+  return (
+    <div>
+      <label htmlFor={name} className="checkout-label">{label}</label>
+      <div className="checkout-input">
+        {icon}
+        <input
+          {...props}
+          id={name}
+          name={name}
+          aria-required="true"
+          aria-invalid={!!error}
+          aria-describedby={error ? name + '-error' : undefined}
+        />
+      </div>
+      {error && <p id={name + '-error'} className="checkout-error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
+function Summary({ title, onEdit, children, busy }) {
+  return (
+    <section className="checkout-panel">
+      <div className="flex items-center justify-between gap-3 mb-1">
+        <h4>{title}</h4>
+        <button className="checkout-edit" onClick={onEdit} disabled={busy} aria-label={'Edit ' + title}>
+          <Edit2 size={13} aria-hidden="true" /> Edit
+        </button>
+      </div>
+      {children}
+    </section>
+  );
+}
 
 const OrderModal = ({ isOpen, onClose, product, selectedPlan, bankAccounts, onSuccess }) => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -66,19 +93,18 @@ const OrderModal = ({ isOpen, onClose, product, selectedPlan, bankAccounts, onSu
     }
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
+  const selectFile = (file) => {
     if (file) {
       if (file.size > 10 * 1024 * 1024) {
         setErrors(prev => ({ ...prev, payment_proof: 'File size must be less than 10MB' }));
         return;
       }
-      
+
       if (!file.type.startsWith('image/')) {
         setErrors(prev => ({ ...prev, payment_proof: 'Please upload an image file' }));
         return;
       }
-      
+
       setFormData(prev => ({ ...prev, payment_proof: file }));
       setPreviewUrl(URL.createObjectURL(file));
       if (errors.payment_proof) {
@@ -89,13 +115,13 @@ const OrderModal = ({ isOpen, onClose, product, selectedPlan, bankAccounts, onSu
 
   const validateStep = (step) => {
     const newErrors = {};
-    
+
     if (step === 1) {
       if (!selectedBank) {
         newErrors.bank_account = 'Please select a payment method';
       }
     }
-    
+
     if (step === 2) {
       if (!formData.transaction_id.trim()) {
         newErrors.transaction_id = 'Transaction ID is required';
@@ -104,7 +130,7 @@ const OrderModal = ({ isOpen, onClose, product, selectedPlan, bankAccounts, onSu
         newErrors.payment_proof = 'Payment screenshot is required';
       }
     }
-    
+
     if (step === 3) {
       if (!formData.customer_name.trim()) {
         newErrors.customer_name = 'Name is required';
@@ -120,7 +146,7 @@ const OrderModal = ({ isOpen, onClose, product, selectedPlan, bankAccounts, onSu
         newErrors.customer_phone = 'Invalid phone number';
       }
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -132,6 +158,7 @@ const OrderModal = ({ isOpen, onClose, product, selectedPlan, bankAccounts, onSu
   };
 
   const handleBack = () => {
+    setErrors({});
     setCurrentStep(prev => prev - 1);
   };
 
@@ -139,9 +166,9 @@ const OrderModal = ({ isOpen, onClose, product, selectedPlan, bankAccounts, onSu
     if (!validateStep(3)) {
       return;
     }
-    
+
     setIsSubmitting(true);
-    
+
     try {
       const orderData = new FormData();
       orderData.append('customer_name', formData.customer_name);
@@ -156,22 +183,15 @@ const OrderModal = ({ isOpen, onClose, product, selectedPlan, bankAccounts, onSu
       orderData.append('bank_account', selectedBank);
       orderData.append('transaction_id', formData.transaction_id);
       orderData.append('payment_proof', formData.payment_proof);
-      
+
       const response = await createOrder(orderData);
       onSuccess(response);
       onClose();
-      
+
     } catch (error) {
-      console.error('Order submission error:', error);
-      alert(error.message || 'The order could not be placed. Please contact support.');
+      setErrors({ submit: error.message || 'The order could not be placed. Please contact support.' });
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleStepClick = (step) => {
-    if (step < currentStep) {
-      setCurrentStep(step);
     }
   };
 
@@ -181,496 +201,215 @@ const OrderModal = ({ isOpen, onClose, product, selectedPlan, bankAccounts, onSu
   };
 
   const handleTouchEnd = (e) => {
-    if (!touchStart) return;
-    
+    if (touchStart == null || isSubmitting) return;
+
     const touchEnd = e.changedTouches[0].clientX;
     const diff = touchStart - touchEnd;
-    
+
     if (Math.abs(diff) > 50) {
-      if (diff > 0 && currentStep < 4 && validateStep(currentStep)) {
+      if (diff > 0 && currentStep < steps.length) {
         handleNext();
       } else if (diff < 0 && currentStep > 1) {
         handleBack();
       }
     }
-    
+
     setTouchStart(null);
   };
 
   if (!isOpen) return null;
 
-  const totalSteps = 4;
-  const progress = (currentStep / totalSteps) * 100;
-
-  const selectedBankDetails = bankAccounts.find(b => b.id.toString() === selectedBank);
+  const selectedBankDetails = bankAccounts.find(bank => String(bank.id) === selectedBank);
+  const editStep = step => {
+    setErrors({});
+    setCurrentStep(step);
+  };
+  const field = (name) => ({
+    name, value: formData[name], error: errors[name], onChange: handleInputChange,
+  });
+  const total = formatProductPrice(selectedPlan?.price || product.price);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div className="flex items-center justify-center min-h-screen px-4 py-6">
-        {/* Backdrop */}
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-        
-        {/* Modal */}
-        <div 
-          className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          {/* Header */}
-          <div className="px-6 py-4 border-b border-gray-200 flex-shrink-0">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Complete Your Order</h3>
-              <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            
-            {/* Progress Bar */}
-            <div className="relative">
-              <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-purple-600 to-purple-700 transition-all duration-300"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-              
-              {/* Step Indicators */}
-              <div className="flex justify-between mt-2">
-                {[1, 2, 3, 4].map((step) => (
-                  <button
-                    key={step}
-                    onClick={() => handleStepClick(step)}
-                    disabled={step > currentStep}
-                    className={`text-xs font-medium transition-colors ${
-                      step <= currentStep ? 'text-purple-600 cursor-pointer' : 'text-gray-400'
-                    }`}
-                  >
-                    {step === 1 && 'Bank'}
-                    {step === 2 && 'Payment'}
-                    {step === 3 && 'Details'}
-                    {step === 4 && 'Confirm'}
-                  </button>
-                ))}
-              </div>
-            </div>
+    <CheckoutDialog labelId="checkout-title" onClose={onClose} busy={isSubmitting}>
+      <div className="checkout" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+        <header className="checkout-header">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="checkout-title">Checkout</h2>
+            <button className="checkout-icon" onClick={onClose} disabled={isSubmitting} aria-label="Close checkout">
+              <X size={18} />
+            </button>
           </div>
-          
-          {/* Content - Scrollable */}
-          <div className="flex-1 overflow-y-auto px-6 py-5">
-            
-            {/* Step 1: Bank Selection */}
-            {currentStep === 1 && (
-              <div className="space-y-4">
-                <div className="bg-purple-50 rounded-xl p-4 mb-4">
-                  <p className="text-purple-800 text-sm">
-                    <span className="font-semibold">Step 1 of 4:</span> Choose your preferred payment method
-                  </p>
+          <div className="checkout-product">
+            <span>{product.title}{selectedPlan && ' · ' + selectedPlan.title}</span>
+            <strong>{total}</strong>
+          </div>
+          <ol className="checkout-steps" aria-label="Checkout progress">
+            {steps.map((label, index) => {
+              const step = index + 1;
+              const completed = step < currentStep;
+              return (
+                <li key={label} className={completed ? 'is-complete' : undefined}>
+                  <button
+                    onClick={() => editStep(step)}
+                    disabled={!completed || isSubmitting}
+                    aria-current={step === currentStep ? 'step' : undefined}
+                  >
+                    <span>{completed ? <Check size={14} aria-label="Completed" /> : step}</span>
+                    {label}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </header>
+
+        <div className="checkout-body" key={currentStep}>
+          <h3 aria-live="polite">{titles[currentStep - 1]}</h3>
+          {currentStep === 1 && (
+            <div className="space-y-3" role="radiogroup" aria-label="Payment method">
+              {!bankAccounts.length && (
+                <p className="checkout-note">No payment methods available. Please contact support or try again later.</p>
+              )}
+              {bankAccounts.map(bank => (
+                <label className="checkout-bank" key={bank.id}>
+                  <span className="checkout-bank-icon"><Building2 size={21} aria-hidden="true" /></span>
+                  <span className="checkout-bank-info">
+                    <strong>{bank.bank_name_display || bank.bank_name}</strong>
+                    <span>{bank.account_title}</span>
+                    <span className="checkout-number"><span>Account</span> {bank.account_number}</span>
+                    {bank.iban && <span className="checkout-number"><span>IBAN</span> {bank.iban}</span>}
+                  </span>
+                  <input
+                    type="radio"
+                    name="bank_account"
+                    value={bank.id}
+                    checked={selectedBank === String(bank.id)}
+                    onChange={event => {
+                      setSelectedBank(event.target.value);
+                      setErrors({});
+                    }}
+                  />
+                </label>
+              ))}
+              {errors.bank_account && <p className="checkout-error" role="alert">{errors.bank_account}</p>}
+            </div>
+          )}
+
+          {currentStep === 2 && (
+            <div className="space-y-4">
+              {selectedBankDetails && (
+                <div className="checkout-panel">
+                  <h4>{selectedBankDetails.bank_name_display || selectedBankDetails.bank_name}</h4>
+                  <p>{selectedBankDetails.account_title} · {selectedBankDetails.account_number}</p>
                 </div>
-                
-                {bankAccounts.length === 0 ? (
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                    <div className="flex items-start">
-                      <AlertTriangle className="w-5 h-5 text-yellow-600 mr-2 flex-shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-yellow-800 font-medium mb-1">No payment methods available</p>
-                        <p className="text-yellow-700 text-sm">Please contact support or try again later.</p>
-                      </div>
-                    </div>
+              )}
+              <Field {...field('transaction_id')} icon={<CreditCard size={18} aria-hidden="true" />} type="text"
+                label="Transaction ID or reference number" placeholder="e.g. TRX123456789" />
+              <div>
+                <p className="checkout-label">Payment screenshot</p>
+                {previewUrl ? (
+                  <div className="checkout-preview">
+                    <img src={previewUrl} alt="Payment proof" />
+                    <button
+                      className="checkout-icon"
+                      aria-label="Remove payment screenshot"
+                      onClick={() => {
+                        setPreviewUrl(null);
+                        setFormData(prev => ({ ...prev, payment_proof: null }));
+                      }}
+                    >
+                      <X size={16} />
+                    </button>
                   </div>
                 ) : (
-                  <div className="space-y-3">
-                    {bankAccounts.map(bank => (
-                      <label
-                        key={bank.id}
-                        className={`block p-4 border-2 rounded-xl cursor-pointer transition-all ${
-                          selectedBank === bank.id.toString()
-                            ? 'border-purple-600 bg-purple-50 shadow-md'
-                            : 'border-gray-200 hover:border-purple-300 hover:shadow-sm'
-                        }`}
-                      >
-                        <div className="flex items-start">
-                          <input
-                            type="radio"
-                            name="bank_account"
-                            value={bank.id}
-                            checked={selectedBank === bank.id.toString()}
-                            onChange={(e) => {
-                              setSelectedBank(e.target.value);
-                              if (errors.bank_account) {
-                                setErrors(prev => ({ ...prev, bank_account: '' }));
-                              }
-                            }}
-                            className="mt-1 mr-3 accent-purple-600"
-                          />
-                          <div className="flex-1">
-                            <div className="flex items-center mb-2">
-                              <Building2 className="w-5 h-5 text-gray-600 mr-2" />
-                              <span className="font-semibold text-gray-900">
-                                {bank.bank_name_display || bank.bank_name}
-                              </span>
-                            </div>
-                            <div className="text-sm text-gray-600 space-y-1 bg-gray-50 rounded-lg p-3">
-                              <p><span className="font-medium">Account Title:</span> {bank.account_title}</p>
-                              <p><span className="font-medium">Account Number:</span> {bank.account_number}</p>
-                              {bank.iban && <p><span className="font-medium">IBAN:</span> {bank.iban}</p>}
-                            </div>
-                          </div>
-                        </div>
-                      </label>
-                    ))}
-                  </div>
+                  <label
+                    className="checkout-upload"
+                    onDragOver={event => event.preventDefault()}
+                    onDrop={event => {
+                      event.preventDefault();
+                      selectFile(event.dataTransfer.files[0]);
+                    }}
+                  >
+                    <Upload size={23} aria-hidden="true" />
+                    <span><strong>Upload screenshot</strong> or drag and drop</span>
+                    <small>PNG, JPG, GIF or WebP up to 10 MB</small>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/gif,image/webp"
+                      onChange={event => {
+                        selectFile(event.target.files[0]);
+                        event.target.value = '';
+                      }}
+                      className="sr-only"
+                      aria-label="Upload screenshot"
+                      aria-required="true"
+                      aria-invalid={!!errors.payment_proof}
+                    />
+                  </label>
                 )}
-                {errors.bank_account && (
-                  <p className="text-red-500 text-sm mt-2">{errors.bank_account}</p>
-                )}
+                {errors.payment_proof && <p className="checkout-error" role="alert">{errors.payment_proof}</p>}
               </div>
-            )}
-            
-            {/* Step 2: Payment Details */}
-            {currentStep === 2 && (
-              <div className="space-y-4">
-                <div className="bg-purple-50 rounded-xl p-4 mb-4">
-                  <p className="text-purple-800 text-sm">
-                    <span className="font-semibold">Step 2 of 4:</span> Enter payment details
-                  </p>
-                </div>
-                
-                {/* Selected Bank Summary */}
-                {selectedBankDetails && (
-                  <div className="bg-gray-50 rounded-xl p-4 mb-4">
-                    <p className="text-sm text-gray-600 mb-2">Paying to:</p>
-                    <p className="font-semibold">{selectedBankDetails.bank_name_display}</p>
-                    <p className="text-sm text-gray-600">{selectedBankDetails.account_number}</p>
-                  </div>
-                )}
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Transaction ID / Reference Number *
-                  </label>
-                  <div className="relative">
-                    <CreditCard className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="text"
-                      name="transaction_id"
-                      value={formData.transaction_id}
-                      onChange={handleInputChange}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
-                        errors.transaction_id ? 'border-red-500 bg-red-50' : 'border-gray-300'
-                      }`}
-                      placeholder="e.g., TRX123456789"
-                    />
-                  </div>
-                  {errors.transaction_id && (
-                    <p className="text-red-500 text-xs mt-1">{errors.transaction_id}</p>
-                  )}
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Payment Screenshot *
-                  </label>
-                  <div className={`border-2 border-dashed rounded-xl transition-colors ${
-                    errors.payment_proof ? 'border-red-300 bg-red-50' : 'border-gray-300 hover:border-purple-400'
-                  }`}>
-                    {previewUrl ? (
-                      <div className="relative p-4">
-                        <img src={previewUrl} alt="Payment proof" className="max-h-48 mx-auto rounded-lg" />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            URL.revokeObjectURL(previewUrl);
-                            setPreviewUrl(null);
-                            setFormData(prev => ({ ...prev, payment_proof: null }));
-                          }}
-                          className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="p-8 text-center">
-                        <Upload className="mx-auto h-12 w-12 text-gray-400 mb-3" />
-                        <div className="flex justify-center text-sm text-gray-600">
-                          <label className="relative cursor-pointer bg-white rounded-md font-medium text-purple-600 hover:text-purple-500">
-                            <span>Upload screenshot</span>
-                            <input
-                              type="file"
-                              accept="image/jpeg,image/png,image/gif,image/webp"
-                              onChange={handleFileChange}
-                              className="sr-only"
-                            />
-                          </label>
-                          <p className="pl-1">or drag and drop</p>
-                        </div>
-                        <p className="text-xs text-gray-500 mt-2">PNG, JPG, GIF up to 10MB</p>
-                      </div>
-                    )}
-                  </div>
-                  {errors.payment_proof && (
-                    <p className="text-red-500 text-xs mt-1">{errors.payment_proof}</p>
-                  )}
-                </div>
-              </div>
-            )}
-            
-            {/* Step 3: Customer Details */}
-            {currentStep === 3 && (
-              <div className="space-y-4">
-                <div className="bg-purple-50 rounded-xl p-4 mb-4">
-                  <p className="text-purple-800 text-sm">
-                    <span className="font-semibold">Step 3 of 4:</span> Enter your contact information
-                  </p>
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Full Name *
-                  </label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="text"
-                      name="customer_name"
-                      value={formData.customer_name}
-                      onChange={handleInputChange}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
-                        errors.customer_name ? 'border-red-500 bg-red-50' : 'border-gray-300'
-                      }`}
-                      placeholder="Enter your full name"
-                    />
-                  </div>
-                  {errors.customer_name && (
-                    <p className="text-red-500 text-xs mt-1">{errors.customer_name}</p>
-                  )}
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Email Address *
-                  </label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="email"
-                      name="customer_email"
-                      value={formData.customer_email}
-                      onChange={handleInputChange}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
-                        errors.customer_email ? 'border-red-500 bg-red-50' : 'border-gray-300'
-                      }`}
-                      placeholder="your@email.com"
-                    />
-                  </div>
-                  {errors.customer_email && (
-                    <p className="text-red-500 text-xs mt-1">{errors.customer_email}</p>
-                  )}
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Phone Number *
-                  </label>
-                  <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="tel"
-                      name="customer_phone"
-                      value={formData.customer_phone}
-                      onChange={handleInputChange}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
-                        errors.customer_phone ? 'border-red-500 bg-red-50' : 'border-gray-300'
-                      }`}
-                      placeholder="03001234567"
-                    />
-                  </div>
-                  {errors.customer_phone && (
-                    <p className="text-red-500 text-xs mt-1">{errors.customer_phone}</p>
-                  )}
-                </div>
-                
-                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-4">
-                  <div className="flex">
-                    <AlertCircle className="w-5 h-5 text-blue-600 mr-2 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-blue-800">
-                      We'll use this email to send you order updates and tracking information.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-            
-            {/* Step 4: Confirmation */}
-            {currentStep === 4 && (
-              <div className="space-y-4">
-                <div className="bg-green-50 rounded-xl p-4 mb-4">
-                  <div className="flex items-center">
-                    <CheckCircle2 className="w-5 h-5 text-green-600 mr-2" />
-                    <p className="text-green-800 text-sm font-semibold">
-                      Review your order before submitting
-                    </p>
-                  </div>
-                </div>
-                
-                {/* Order Summary */}
-                <div className="bg-gray-50 rounded-xl p-4 space-y-3">
-                  <h4 className="font-semibold text-gray-900">Order Summary</h4>
-                  
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-gray-600">Product:</span>
-                      <span className="font-medium">{product.title}</span>
-                    </div>
-                    {selectedPlan && (
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Plan:</span>
-                        <span className="font-medium">{selectedPlan.title}</span>
-                      </div>
-                    )}
-                    <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-200">
-                      <span>Total:</span>
-                      <span className="text-purple-600">Rs. {selectedPlan?.price || product.price}</span>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Payment Method */}
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-semibold text-gray-900">Payment Method</h4>
-                    <button 
-                      onClick={() => setCurrentStep(1)}
-                      className="text-purple-600 text-sm hover:underline flex items-center"
-                    >
-                      <Edit2 className="w-3 h-3 mr-1" /> Edit
-                    </button>
-                  </div>
-                  {selectedBankDetails && (
-                    <div className="text-sm">
-                      <p className="font-medium">{selectedBankDetails.bank_name_display}</p>
-                      <p className="text-gray-600">{selectedBankDetails.account_number}</p>
-                    </div>
-                  )}
-                </div>
-                
-                {/* Payment Details */}
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-semibold text-gray-900">Payment Proof</h4>
-                    <button 
-                      onClick={() => setCurrentStep(2)}
-                      className="text-purple-600 text-sm hover:underline flex items-center"
-                    >
-                      <Edit2 className="w-3 h-3 mr-1" /> Edit
-                    </button>
-                  </div>
-                  <div className="text-sm space-y-2">
-                    <p><span className="text-gray-600">Transaction ID:</span> <span className="font-mono">{formData.transaction_id}</span></p>
-                    {previewUrl && (
-                      <img src={previewUrl} alt="Payment proof" className="max-h-24 rounded-lg" />
-                    )}
-                  </div>
-                </div>
-                
-                {/* Customer Details */}
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-semibold text-gray-900">Customer Information</h4>
-                    <button 
-                      onClick={() => setCurrentStep(3)}
-                      className="text-purple-600 text-sm hover:underline flex items-center"
-                    >
-                      <Edit2 className="w-3 h-3 mr-1" /> Edit
-                    </button>
-                  </div>
-                  <div className="text-sm space-y-1">
-                    <p><span className="text-gray-600">Name:</span> {formData.customer_name}</p>
-                    <p><span className="text-gray-600">Email:</span> {formData.customer_email}</p>
-                    <p><span className="text-gray-600">Phone:</span> {formData.customer_phone}</p>
-                  </div>
-                </div>
-                
-                {/* Important Note */}
-                <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
-                  <div className="flex">
-                    <AlertCircle className="w-5 h-5 text-yellow-600 mr-2 flex-shrink-0" />
-                    <p className="text-sm text-yellow-800">
-                      By placing this order, you confirm that all information provided is accurate. 
-                      Your order will be activated after payment verification.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-            
-          </div>
-          
-          {/* Footer with Navigation */}
-          <div className="px-6 py-4 border-t border-gray-200 flex-shrink-0">
-            <div className="flex items-center justify-between">
-              {currentStep > 1 ? (
-                <button
-                  type="button"
-                  onClick={handleBack}
-                  className="px-4 py-2 text-gray-600 hover:text-gray-900 font-medium flex items-center"
-                >
-                  <ChevronLeft className="w-4 h-4 mr-1" />
-                  Back
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="px-4 py-2 text-gray-600 hover:text-gray-900 font-medium"
-                >
-                  Cancel
-                </button>
-              )}
-              
-              {currentStep < 4 ? (
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  disabled={currentStep === 1 && bankAccounts.length === 0}
-                  className={`px-6 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center ${
-                    (currentStep === 1 && bankAccounts.length === 0) ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
-                >
-                  Next
-                  <ChevronRight className="w-4 h-4 ml-1" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleSubmit}
-                  disabled={isSubmitting}
-                  className={`px-6 py-2 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center ${
-                    isSubmitting ? 'opacity-70 cursor-not-allowed' : ''
-                  }`}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      Processing...
-                    </>
-                  ) : (
-                    <>
-                      <Check className="w-4 h-4 mr-1" />
-                      Confirm Order
-                    </>
-                  )}
-                </button>
-              )}
             </div>
-            
-            {/* Step counter for mobile */}
-            <p className="text-center text-xs text-gray-500 mt-3">
-              Step {currentStep} of {totalSteps}
-            </p>
-          </div>
+          )}
+
+          {currentStep === 3 && (
+            <div className="space-y-4">
+              <Field {...field('customer_name')} icon={<User size={18} aria-hidden="true" />} type="text" label="Full name"
+                placeholder="Enter your full name" autoComplete="name" />
+              <Field {...field('customer_email')} icon={<Mail size={18} aria-hidden="true" />} type="email" label="Email address"
+                placeholder="you@example.com" autoComplete="email" />
+              <Field {...field('customer_phone')} icon={<Phone size={18} aria-hidden="true" />} type="tel" label="Phone number"
+                placeholder="03001234567" autoComplete="tel" />
+              <p className="checkout-note">
+                <AlertCircle size={17} aria-hidden="true" /> We'll send order updates to this email address.
+              </p>
+            </div>
+          )}
+
+          {currentStep === 4 && (
+            <div className="space-y-3">
+              <Summary title="Payment method" onEdit={() => editStep(1)} busy={isSubmitting}>
+                {selectedBankDetails && (
+                  <p>{selectedBankDetails.bank_name_display || selectedBankDetails.bank_name} · {selectedBankDetails.account_number}</p>
+                )}
+              </Summary>
+              <Summary title="Payment proof" onEdit={() => editStep(2)} busy={isSubmitting}>
+                <p>Transaction ID · {formData.transaction_id}</p>
+                {previewUrl && <img src={previewUrl} alt="Payment proof" className="max-h-24 mt-2 rounded-lg" />}
+              </Summary>
+              <Summary title="Contact details" onEdit={() => editStep(3)} busy={isSubmitting}>
+                <p>{formData.customer_name}</p>
+                <p>{formData.customer_email}</p>
+                <p>{formData.customer_phone}</p>
+              </Summary>
+              <p className="checkout-note">
+                <AlertCircle size={17} aria-hidden="true" />
+                By confirming, you agree that your details are accurate. Access starts after payment verification.
+              </p>
+            </div>
+          )}
         </div>
+
+        <footer className="checkout-footer">
+          {errors.submit && <p className="checkout-error" role="alert">{errors.submit}</p>}
+          <div className="flex items-center justify-between gap-2">
+            <button className="checkout-secondary" onClick={currentStep === 1 ? onClose : handleBack} disabled={isSubmitting}>
+              {currentStep === 1 ? 'Cancel' : <><ChevronLeft size={17} /> Back</>}
+            </button>
+            {currentStep < steps.length ? (
+              <button className="checkout-primary" onClick={handleNext} disabled={currentStep === 1 && !bankAccounts.length}>
+                Next <ChevronRight size={17} />
+              </button>
+            ) : (
+              <button className="checkout-primary" onClick={handleSubmit} disabled={isSubmitting}>
+                {isSubmitting ? <><LoaderCircle size={17} className="animate-spin" /> Processing…</>
+                  : <><Check size={17} /> Confirm order</>}
+              </button>
+            )}
+          </div>
+        </footer>
       </div>
-    </div>
+    </CheckoutDialog>
   );
 };
 
