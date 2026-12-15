@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronRight, ImageOff } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ImageGallery from '../components/products/ImageGallery';
@@ -8,6 +8,8 @@ import { formatProductPrice, productStockLabel } from '../components/products/pr
 import { OrderModal, SuccessModal } from '../components/order';
 import { getProductAvailability, getProductById, getBankAccounts, getProducts } from '../api/api';
 import './ProductDetail.css';
+
+const ProductDescription = lazy(() => import('../components/products/ProductDescription'));
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -199,15 +201,9 @@ function ProductDetailContent({ id }) {
         {(product.description || product.warranty_info) && (
           <section className="product-detail__section" aria-labelledby="product-description-title">
             <h2 id="product-description-title">Product details</h2>
-            <div className="product-detail__description">
-              {product.description && <p>{product.description}</p>}
-              {product.warranty_info && (
-                <dl className="product-detail__warranty">
-                  <dt>Warranty</dt>
-                  <dd>{product.warranty_info}</dd>
-                </dl>
-              )}
-            </div>
+            <Suspense fallback={<p role="status">Loading details…</p>}>
+              <ProductDescription product={product} />
+            </Suspense>
           </section>
         )}
 

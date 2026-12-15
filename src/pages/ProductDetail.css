@@ -249,20 +249,104 @@
 }
 
 .product-detail__description {
-  line-height: 1.65;
+  --detail-focus: #6737a1;
+  font-family: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.72;
   overflow-wrap: anywhere;
 }
 
-.product-detail__description :is(p, dd) {
-  margin: 0;
+.product-copy {
+  max-width: 84ch;
+  color: #39333f;
+}
+
+.product-copy--lines,
+.product-copy pre {
   white-space: pre-wrap;
 }
 
-.product-detail__warranty {
+.product-copy :where(h3, h4, h5, h6, p, ul, ol, blockquote, pre),
+.product-detail__warranty,
+.product-detail__warranty dd {
   margin: 0;
 }
 
-.product-detail__description p + .product-detail__warranty {
+.product-copy > * + :is(p, ul, ol, pre, blockquote) {
+  margin-top: 0.7em;
+}
+
+.product-copy :is(h3, h4, h5, h6) {
+  color: #211929;
+  font-weight: 690;
+  font-size: 1.12em;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+}
+
+.product-copy h3 {
+  font-size: clamp(1.25rem, 2.1vw, 1.58rem);
+  text-wrap: balance;
+}
+
+.product-copy > :is(h3, h4, h5, h6):not(:first-child) {
+  margin-top: 1.35em;
+}
+
+.product-copy :is(b, strong) {
+  color: #211929;
+  font-weight: 670;
+}
+
+.product-copy :is(ul, ol) {
+  padding-inline-start: 1.4em;
+  list-style: disc outside;
+}
+
+.product-copy ol {
+  list-style-type: decimal;
+}
+
+.product-copy li + li {
+  margin-top: 0.34em;
+}
+
+.product-copy li::marker {
+  color: #7841ab;
+}
+
+.product-copy li:has(> .telegram-emoji:first-child) {
+  list-style-type: none;
+}
+
+.product-copy a {
+  color: #64309c;
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+
+.product-copy blockquote {
+  border-inline-start: 3px solid #ad83ce;
+  padding-inline-start: 1em;
+}
+
+.telegram-emoji {
+  display: inline-block;
+  width: 1.4em;
+  height: 1.4em;
+  vertical-align: -0.32em;
+  margin-inline-end: 0.13em;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.telegram-emoji :is(img, video, canvas, .telegram-emoji__sticker) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product-copy + .product-detail__warranty {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid #dad5de;
