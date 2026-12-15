@@ -174,7 +174,7 @@ function ProductDetailContent({ id }) {
               <dl className="product-detail__availability">
                 <div>
                   <dt>Stock</dt>
-                  <dd>{productStockLabel(product)}</dd>
+                  <dd data-in-stock={product.in_stock === true}>{productStockLabel(product)}</dd>
                 </div>
                 <div>
                   <dt>Total</dt>

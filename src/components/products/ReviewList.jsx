@@ -1,5 +1,4 @@
 // src/components/products/ReviewList.jsx
-import React from 'react';
 import { Star, ThumbsUp, MessageCircle } from 'lucide-react';
 
 function ReviewList({ reviews }) {
@@ -7,8 +6,8 @@ function ReviewList({ reviews }) {
     return (
       <div className="text-center py-12">
         <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <h3 className="text-xl font-semibold text-gray-900 mb-2">No Reviews Yet</h3>
-        <p className="text-gray-600">Be the first to review this product</p>
+        <h3 className="text-xl font-semibold mb-2">No Reviews Yet</h3>
+        <p className="text-[color:var(--detail-muted)]">Be the first to review this product</p>
       </div>
     );
   }
@@ -37,10 +36,10 @@ function ReviewList({ reviews }) {
   return (
     <div className="space-y-8">
       {/* Rating Summary */}
-      <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-2xl p-6">
+      <div className="text-[color:var(--detail-muted)]">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="text-center md:text-left">
-            <div className="text-5xl font-bold text-gray-900 mb-2">
+            <div className="text-5xl font-bold text-[color:var(--detail-text)] mb-2">
               {getAverageRating()}
             </div>
             <div className="flex items-center justify-center md:justify-start mb-2">
@@ -52,12 +51,12 @@ function ReviewList({ reviews }) {
                       ? 'text-yellow-400 fill-current'
                       : i < getAverageRating()
                       ? 'text-yellow-400 fill-current'
-                      : 'text-gray-300'
+                      : 'text-zinc-500'
                   }`}
                 />
               ))}
             </div>
-            <div className="text-gray-600">
+            <div>
               Based on {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
             </div>
           </div>
@@ -67,16 +66,16 @@ function ReviewList({ reviews }) {
             {ratingDistribution.map((dist) => (
               <div key={dist.stars} className="flex items-center">
                 <div className="flex items-center w-16">
-                  <span className="text-sm text-gray-600 w-4">{dist.stars}</span>
+                  <span className="text-sm w-4">{dist.stars}</span>
                   <Star className="w-4 h-4 text-yellow-400 fill-current ml-1" />
                 </div>
-                <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden mx-3">
+                <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden mx-3">
                   <div
-                    className="h-full bg-yellow-400 rounded-full"
+                    className="h-full bg-purple-300 rounded-full"
                     style={{ width: `${dist.percentage}%` }}
                   />
                 </div>
-                <span className="text-sm text-gray-600 w-10 text-right">
+                <span className="text-sm w-10 text-right">
                   {dist.count}
                 </span>
               </div>
@@ -90,20 +89,20 @@ function ReviewList({ reviews }) {
         {reviews.map((review) => (
           <div
             key={review.id}
-            className="bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-md transition-shadow"
+            className="rounded-2xl border border-white/10 bg-black/15 p-4 sm:p-6 text-[color:var(--detail-muted)]"
           >
-            <div className="flex items-start justify-between mb-4">
+            <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
               <div>
                 <div className="flex items-center mb-2">
                   {/* User Avatar */}
-                  <div className="h-10 w-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white font-bold mr-3">
+                  <div className="h-10 w-10 bg-purple-300/15 rounded-full flex items-center justify-center text-purple-200 font-bold mr-3">
                     {review.customer_name?.charAt(0) || 'U'}
                   </div>
                   <div>
-                    <div className="font-semibold text-gray-900">
+                    <div className="font-semibold text-[color:var(--detail-text)]">
                       {review.customer_name || 'Anonymous User'}
                     </div>
-                    <div className="text-sm text-gray-500">
+                    <div className="text-sm">
                       {formatDate(review.created_at)}
                     </div>
                   </div>
@@ -117,18 +116,18 @@ function ReviewList({ reviews }) {
                       className={`w-4 h-4 ${
                         i < review.rating
                           ? 'text-yellow-400 fill-current'
-                          : 'text-gray-300'
+                          : 'text-zinc-500'
                       }`}
                     />
                   ))}
-                  <span className="text-sm text-gray-600 ml-2">
+                  <span className="text-sm ml-2">
                     {review.rating}/5
                   </span>
                 </div>
               </div>
 
               {/* Helpful Button */}
-              <button className="flex items-center text-gray-500 hover:text-gray-700 text-sm">
+              <button className="flex items-center hover:text-purple-200 text-sm">
                 <ThumbsUp className="w-4 h-4 mr-1" />
                 <span>Helpful</span>
               </button>
@@ -136,16 +135,16 @@ function ReviewList({ reviews }) {
 
             {/* Review Comment */}
             {review.comment && (
-              <div className="prose prose-sm max-w-none text-gray-700">
+              <div className="text-sm leading-relaxed text-[color:var(--detail-copy)]">
                 <p className="whitespace-pre-line">{review.comment}</p>
               </div>
             )}
 
             {/* Review Meta */}
             {(review.verified_purchase || review.location) && (
-              <div className="flex items-center gap-4 mt-4 pt-4 border-t border-gray-100 text-sm text-gray-500">
+              <div className="flex items-center gap-4 mt-4 pt-4 border-t border-white/10 text-sm">
                 {review.verified_purchase && (
-                  <span className="inline-flex items-center px-3 py-1 bg-green-50 text-green-700 rounded-full">
+                  <span className="inline-flex items-center px-3 py-1 bg-green-400/10 text-green-200 rounded-full">
                     ✓ Verified Purchase
                   </span>
                 )}
@@ -159,9 +158,9 @@ function ReviewList({ reviews }) {
       </div>
 
       {/* Write Review Button */}
-      <div className="text-center pt-6 border-t border-gray-200">
-        <button className="inline-flex items-center bg-gradient-to-r from-brand-purple to-purple-600 text-white px-8 py-3 rounded-xl font-semibold hover:shadow-lg transition-shadow">
-          <MessageCircle className="w-5 h-5 mr-2" />
+      <div className="text-center pt-6 border-t border-white/10">
+        <button className="product-detail__review-action">
+          <MessageCircle className="w-5 h-5" />
           Write a Review
         </button>
       </div>
