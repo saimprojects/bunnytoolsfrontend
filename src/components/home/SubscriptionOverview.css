@@ -1,0 +1,104 @@
+.subscription-overview {
+  padding: clamp(60px, 8.2vw, 122px) clamp(18px, 6vw, 84px) clamp(65px, 9vw, 130px);
+  background: radial-gradient(ellipse 74% 90% at 73% 49%, rgb(238 230 247 / 6%), transparent 78%);
+  color: #fafafa;
+  font-family: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.subscription-overview__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 93px);
+  width: min(100%, 1120px);
+  margin-inline: auto;
+}
+
+.subscription-overview__intro h2 {
+  margin: 0;
+  font-size: clamp(2.65rem, 5vw, 4.55rem);
+  font-weight: 650;
+  letter-spacing: -0.058em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.subscription-overview__intro h2 span {
+  display: block;
+  color: #c3bec7;
+  font-weight: 540;
+}
+
+.subscription-overview__intro p {
+  max-width: 34ch;
+  margin: 17px 0 0;
+  color: #ccc8cf;
+  font-size: clamp(0.98rem, 1.4vw, 1.1rem);
+  line-height: 1.55;
+}
+
+.subscription-overview__browse {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-top: 13px;
+  border-radius: 4px;
+  color: #e5cbff;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 640;
+  text-decoration: underline;
+  text-decoration-color: rgb(229 203 255 / 45%);
+  text-underline-offset: 5px;
+}
+
+.subscription-overview__browse:hover {
+  text-decoration-color: currentColor;
+}
+
+.subscription-overview__browse:focus-visible {
+  outline: 2px solid #e5cbff;
+  outline-offset: 4px;
+}
+
+.subscription-overview__groups {
+  border-block-end: 1px solid rgb(255 255 255 / 15%);
+}
+
+.subscription-overview__group {
+  display: grid;
+  grid-template-columns: minmax(84px, 0.32fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px clamp(12px, 2.2vw, 28px);
+  padding-block: clamp(17px, 2vw, 28px);
+  border-block-start: 1px solid rgb(255 255 255 / 15%);
+}
+
+.subscription-overview__group h3 {
+  margin: 0;
+  color: #c5becd;
+  font-size: 0.87rem;
+  font-weight: 620;
+  line-height: 1.4;
+}
+
+.subscription-overview__group ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(13px, 1.7vw, 23px);
+  row-gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1.3rem, 2.35vw, 2rem);
+  font-weight: 580;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+@media (max-width: 700px) {
+  .subscription-overview__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

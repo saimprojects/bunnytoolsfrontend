@@ -1,0 +1,131 @@
+.site-shell {
+  position: relative;
+  isolation: isolate;
+  background: #141414;
+}
+
+.site-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 78% 68% at 94% 94%, #232323, transparent 88%),
+    radial-gradient(ellipse 70% 63% at 2% 40%, #1c1c1c, transparent 90%),
+    #0b0b0b;
+  pointer-events: none;
+}
+
+.site-background__light {
+  position: absolute;
+  width: max(100%, 700px);
+  height: 48%;
+  border-radius: 50%;
+  transform-origin: center;
+}
+
+.site-background__light--left {
+  top: 18%;
+  left: -47%;
+  background:
+    radial-gradient(ellipse 53% 37% at 48% 55%, rgb(248 248 248 / 33%), rgb(192 192 192 / 12%) 49%, transparent 94%),
+    radial-gradient(ellipse 43% 18% at 66% 38%, rgb(236 236 236 / 19%), transparent 92%);
+  opacity: 0.8;
+  transform: rotate(27deg);
+  animation: site-light-left 5.5s ease-in-out -2s infinite alternate;
+}
+
+.site-background__light--right {
+  top: 29%;
+  right: -44%;
+  background:
+    radial-gradient(ellipse 48% 36% at 52% 54%, rgb(250 250 250 / 37%), rgb(187 187 187 / 13%) 53%, transparent 97%),
+    radial-gradient(ellipse 41% 17% at 37% 36%, rgb(248 248 248 / 22%), transparent 88%);
+  opacity: 0.8;
+  transform: rotate(-31deg);
+  animation: site-light-right 6.5s ease-in-out -3.5s infinite alternate;
+}
+
+.site-background__light--low {
+  bottom: -23%;
+  left: -5%;
+  background:
+    radial-gradient(ellipse 62% 29% at 53% 43%, rgb(235 235 235 / 17%), transparent 94%),
+    radial-gradient(ellipse 36% 29% at 72% 40%, rgb(242 242 242 / 12%), transparent 92%);
+  opacity: 0.62;
+  transform: rotate(-8deg);
+  animation: site-light-low 8s ease-in-out -6s infinite alternate;
+}
+
+.site-background::after {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 57% 58% at 50% 34%, rgb(7 7 7 / 59%), transparent 84%),
+    linear-gradient(180deg, rgb(6 6 6 / 25%), transparent 43%);
+  content: '';
+}
+
+@keyframes site-light-left {
+  from {
+    transform: translate(-13%, 8%) rotate(19deg) scale(0.97);
+    opacity: 0.76;
+  }
+
+  to {
+    transform: translate(18%, -19%) rotate(38deg) scale(1.15);
+    opacity: 0.98;
+  }
+}
+
+@keyframes site-light-right {
+  from {
+    transform: translate(11%, 13%) rotate(-37deg) scale(0.97);
+    opacity: 0.76;
+  }
+
+  to {
+    transform: translate(-17%, -17%) rotate(-16deg) scale(1.13);
+    opacity: 0.98;
+  }
+}
+
+@keyframes site-light-low {
+  from {
+    transform: translate(-12%, 19%) rotate(-13deg) scale(1.03);
+    opacity: 0.54;
+  }
+
+  to {
+    transform: translate(12%, -25%) rotate(-4deg) scale(1.16);
+    opacity: 0.79;
+  }
+}
+
+.site-main > .min-h-screen {
+  background: rgb(248 248 250 / 87%);
+}
+
+@media (max-width: 560px) {
+  .site-background__light {
+    width: max(115%, 480px);
+  }
+
+  .site-background__light--left {
+    left: -74%;
+  }
+
+  .site-background__light--right {
+    right: -70%;
+  }
+
+  .site-background__light--low {
+    left: -36%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-background__light {
+    animation: none;
+  }
+}

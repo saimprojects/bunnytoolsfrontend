@@ -32,12 +32,8 @@ async function request(path, options = {}) {
   const contentType = res.headers.get("content-type") || "";
 
   if (!res.ok) {
-    let message = `HTTP ${res.status} ${res.statusText}`;
-    try {
-      const text = await res.text();
-      if (text) message = text.slice(0, 300);
-    } catch (_) {}
-    throw new Error(message);
+    const message = await res.text().catch(() => '');
+    throw new Error(message.slice(0, 300) || `HTTP ${res.status} ${res.statusText}`);
   }
 
   if (!contentType.includes("application/json")) {
@@ -54,69 +50,52 @@ async function request(path, options = {}) {
    PRODUCTS API METHODS
    ========================= */
 
-export async function getProducts() {
+export async function getProducts({ signal } = {}) {
   try {
-    const data = await request("/api/products/");
+    const data = await request("/api/products/", { signal });
     return data?.results || data || [];
   } catch (error) {
-    console.error("Error fetching products:", error);
+    if (!signal?.aborted) console.error("Error fetching products:", error);
     return [];
   }
 }
 
-export async function getAllProducts() {
-  try {
-    let allProducts = [];
-    let currentUrl = "/api/products/";
-    let page = 1;
-    const maxPages = 5;
-    
-    while (currentUrl && page <= maxPages) {
-      try {
-        const data = await request(currentUrl);
-        
-        if (data && data.results && data.results.length > 0) {
-          allProducts = [...allProducts, ...data.results];
-          currentUrl = data.next;
-          
-          if (!currentUrl) break;
-          
-          page++;
-        } else {
-          break;
-        }
-      } catch (pageError) {
-        console.error(`Error fetching page ${page}:`, pageError);
-        break;
-      }
-    }
-    
-    console.log(`Fetched ${allProducts.length} products from ${page-1} pages`);
-    return allProducts;
-  } catch (error) {
-    console.error("Error in getAllProducts:", error);
-    
-    try {
-      const fallbackData = await request("/api/products/");
-      return fallbackData?.results || fallbackData || [];
-    } catch (fallbackError) {
-      console.error("Fallback also failed:", fallbackError);
-      return [];
-    }
-  }
+export async function getProductsPage({ page = 1, pageSize = 12, ordering, category, search, minPrice, maxPrice, signal } = {}) {
+  const params = new URLSearchParams({ page, page_size: pageSize });
+  if (ordering) params.set('ordering', ordering);
+  if (category) params.set('category', category);
+  if (search) params.set('search', search);
+  if (minPrice != null && minPrice !== '') params.set('min_price', minPrice);
+  if (maxPrice != null && maxPrice !== '') params.set('max_price', maxPrice);
+
+  const data = await request(`/api/products/?${params}`, { signal });
+  const products = data?.results ?? data;
+  if (!Array.isArray(products)) throw new Error('Invalid catalog response');
+  return { products, total: data.count ?? products.length, hasMore: Boolean(data.next) };
 }
 
-export async function getProductById(id) {
+export async function getProductById(id, { signal } = {}) {
   if (!id) throw new Error("Product ID is required");
-  return request(`/api/products/${id}/`);
+  return request(`/api/products/${encodeURIComponent(id)}/`, { signal });
 }
 
-export async function getCategories() {
+export async function getProductAvailability(id, { signal } = {}) {
+  if (!id) throw new Error('Product ID is required');
+  return request(`/api/products/${encodeURIComponent(id)}/availability/`, { signal, cache: 'no-store' });
+}
+
+export async function getCategories({ signal } = {}) {
   try {
-    const data = await request("/api/categories/");
-    return data?.results || data || [];
+    const categories = [];
+    let path = '/api/categories/?page_size=50';
+    while (path) {
+      const data = await request(path, { signal });
+      categories.push(...(data.results ?? data));
+      path = data.next;
+    }
+    return categories;
   } catch (error) {
-    console.error("Error fetching categories:", error);
+    if (!signal?.aborted) console.error("Error fetching categories:", error);
     return [];
   }
 }
@@ -189,7 +168,10 @@ export async function createOrder(orderData) {
     
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.detail || `HTTP ${response.status}`);
+      const fieldErrors = ['detail', 'product', 'stock_count', 'amount', 'plan', 'non_field_errors']
+        .flatMap((field) => errorData?.[field] ?? []);
+      const message = fieldErrors.find((error) => typeof error === 'string' && error.trim());
+      throw new Error(message || `HTTP ${response.status}`);
     }
     
     return response.json();
@@ -218,16 +200,5 @@ export async function trackOrdersByEmail(email) {
   } catch (error) {
     console.error("Error tracking orders by email:", error);
     throw error;
-  }
-}
-
-export async function getProductPlans(productId) {
-  if (!productId) throw new Error("Product ID is required");
-  try {
-    const data = await request(`/api/plans/?product=${productId}`);
-    return data?.results || data || [];
-  } catch (error) {
-    console.error(`Error fetching plans for product ${productId}:`, error);
-    return [];
   }
 }

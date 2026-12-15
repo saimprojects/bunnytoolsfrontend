@@ -4,9 +4,17 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('./assets/hero/inter-variable-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 :root {
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  scrollbar-width: none;
   --brand-purple: #6B21A8;
   --brand-purple-light: #8B5CF6;
   --brand-yellow: #F59E0B;
@@ -14,11 +22,10 @@
   --brand-white: #FFFFFF;
 }
 
-* {
-  font-family: 'Inter', system-ui, sans-serif;
+:root::-webkit-scrollbar {
+  display: none;
 }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
 }

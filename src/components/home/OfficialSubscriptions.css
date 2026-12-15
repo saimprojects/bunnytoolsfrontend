@@ -1,0 +1,147 @@
+.official-subscriptions {
+  padding: clamp(30px, 5.6vw, 82px) clamp(18px, 6vw, 84px) clamp(58px, 7.8vw, 111px);
+  background:
+    radial-gradient(ellipse 57% 72% at 89% 69%, rgb(255 255 255 / 4%), transparent),
+    rgb(20 20 20 / 18%);
+  color: #f8f8f8;
+}
+
+.official-subscriptions * {
+  font-family: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.official-subscriptions__layout {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+}
+
+.official-subscriptions__intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 28px;
+  margin-bottom: clamp(23px, 3.7vw, 47px);
+}
+
+.official-subscriptions h2 {
+  margin: 0;
+  font-size: clamp(2.35rem, 4.4vw, 4.1rem);
+  font-weight: 650;
+  letter-spacing: -0.053em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+.official-subscriptions__intro p {
+  margin: 12px 0 0;
+  color: #bdbdbd;
+  font-size: clamp(0.98rem, 1.3vw, 1.08rem);
+  line-height: 1.57;
+}
+
+.official-subscriptions__link {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 43px;
+  padding: 0 14px;
+  border: 1px solid #684b7f;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(132deg, transparent 0 3px, rgb(255 255 255 / 3%) 3px 4px),
+    #2d1e3e;
+  color: #e6cef9;
+  font-size: 0.88rem;
+  font-weight: 620;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.official-subscriptions__link:hover {
+  background-color: #412657;
+}
+
+.official-subscriptions__link:focus-visible {
+  outline: 2px solid #d9acfc;
+  outline-offset: 4px;
+}
+
+.official-subscriptions__brands {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid #383838;
+  border-radius: 14px;
+  background: linear-gradient(140deg, #202020, #191919);
+}
+
+.official-subscriptions__brand {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 11px;
+  min-width: 0;
+  min-height: clamp(112px, 11vw, 148px);
+  padding: 15px 4px;
+  border-inline-end: 1px solid #383838;
+  color: #ebebeb;
+  font-size: clamp(0.76rem, 1.2vw, 0.92rem);
+  font-weight: 610;
+  text-align: center;
+}
+
+.official-subscriptions__brand:last-child {
+  border-inline-end: 0;
+}
+
+.official-subscriptions__mark {
+  display: grid;
+  place-items: center;
+  width: clamp(43px, 4.5vw, 58px);
+  aspect-ratio: 1;
+  border: 1px solid #fff;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #fff, #d8d8d8);
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / 80%), 0 4px 9px rgb(0 0 0 / 23%);
+}
+
+.official-subscriptions__mark img {
+  display: block;
+  width: clamp(27px, 3vw, 37px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.official-subscriptions__brand--chatgpt img {
+  width: clamp(36px, 3.9vw, 49px);
+}
+
+@media (max-width: 700px) {
+  .official-subscriptions__intro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .official-subscriptions__brands {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .official-subscriptions__brand:nth-child(-n + 3) {
+    border-bottom: 1px solid #383838;
+  }
+
+  .official-subscriptions__brand:nth-child(3n) {
+    border-inline-end: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .official-subscriptions__link {
+    transition: none;
+  }
+}

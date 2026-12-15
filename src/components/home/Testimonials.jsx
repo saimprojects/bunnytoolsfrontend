@@ -325,7 +325,7 @@ const Testimonials = () => {
   return (
     <>
       <style>{TESTIMONIALS_CSS}</style>
-      <section ref={containerRef} className="t-font-body py-20 md:py-28 relative overflow-hidden" style={{ background: 'linear-gradient(135deg,#0f0a1e,#160d2e 50%,#0a0519)' }}>
+      <section ref={containerRef} className="t-font-body py-20 md:py-28 relative overflow-hidden" style={{ background: 'linear-gradient(135deg, rgb(15 10 30 / 76%), rgb(22 13 46 / 78%) 50%, rgb(10 5 25 / 78%))' }}>
 
         {/* Background blobs */}
         <div className="absolute pointer-events-none" style={{ top: '15%', left: '5%', width: 300, height: 300, background: 'radial-gradient(ellipse,rgba(124,58,237,.08),transparent 65%)', animation: 't-blob 18s ease-in-out infinite', filter: 'blur(50px)' }} />

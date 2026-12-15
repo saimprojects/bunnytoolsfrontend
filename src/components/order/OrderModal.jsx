@@ -163,7 +163,7 @@ const OrderModal = ({ isOpen, onClose, product, selectedPlan, bankAccounts, onSu
       
     } catch (error) {
       console.error('Order submission error:', error);
-      alert('Failed to place order. Please try again. ' + (error.message || ''));
+      alert(error.message || 'The order could not be placed. Please contact support.');
     } finally {
       setIsSubmitting(false);
     }

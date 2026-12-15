@@ -1,0 +1,347 @@
+.refund-policy {
+  --refund-text: #f8f6fa;
+  --refund-muted: #cdc8d2;
+  --refund-accent: #e5c9fd;
+  --refund-line: rgb(246 234 255 / 14%);
+  --refund-gap: clamp(12px, 2vw, 22px);
+  --refund-padding: clamp(17px, 3.3vw, 36px);
+  width: min(100% - clamp(32px, 10vw, 144px), 1120px);
+  margin-inline: auto;
+  padding-block: clamp(30px, 5.5vw, 74px) clamp(38px, 6vw, 78px);
+  color: var(--refund-text);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.refund-policy :where(p, dl, dd, ul, ol) {
+  margin: 0;
+}
+
+.refund-policy :where(p, dt, li) {
+  color: var(--refund-muted);
+  line-height: 1.58;
+}
+
+.refund-policy h2 {
+  margin: 0 0 15px;
+  font-size: clamp(1.21rem, 2.25vw, 1.64rem);
+  font-weight: 660;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+
+.refund-policy h3 {
+  margin: 0 0 4px;
+  color: var(--refund-text);
+  font-size: .98rem;
+  font-weight: 650;
+}
+
+.refund-policy__intro {
+  margin-bottom: clamp(23px, 3.6vw, 44px);
+}
+
+.refund-policy__intro p {
+  font-size: clamp(1rem, 1.65vw, 1.14rem);
+}
+
+.refund-policy__breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: clamp(15px, 2.7vw, 28px);
+  color: var(--refund-muted);
+  font-size: .83rem;
+}
+
+.refund-policy__breadcrumb a,
+.refund-policy__contact dd a {
+  color: var(--refund-accent);
+  text-decoration: underline;
+  text-decoration-color: rgb(229 201 253 / 48%);
+  text-underline-offset: .2em;
+}
+
+.refund-policy__notice,
+.refund-policy__panel,
+.refund-policy__timeframes dl {
+  border: 1px solid var(--refund-line);
+  border-radius: clamp(15px, 2.4vw, 24px);
+  background: linear-gradient(147deg, rgb(41 39 44 / 94%), rgb(20 20 23 / 89%));
+  box-shadow: inset 0 1px rgb(255 255 255 / 7%);
+}
+
+.refund-policy__notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: clamp(15px, 2.6vw, 25px) var(--refund-padding);
+  border-color: rgb(209 169 249 / 30%);
+  background:
+    radial-gradient(ellipse at 0% 0%, rgb(170 105 245 / 19%), transparent 74%),
+    linear-gradient(150deg, rgb(42 35 49 / 95%), rgb(22 21 26 / 94%));
+}
+
+.refund-policy__notice h2 {
+  margin-bottom: 6px;
+  font-size: 1rem;
+  letter-spacing: -.015em;
+}
+
+.refund-policy__notice :is(svg, strong) {
+  color: var(--refund-accent);
+}
+
+.refund-policy__notice p {
+  max-width: 82ch;
+  font-size: .94rem;
+}
+
+.refund-policy__timeframes {
+  margin: clamp(26px, 4vw, 48px) 0 var(--refund-gap);
+}
+
+.refund-policy__timeframes h2 {
+  margin-bottom: 10px;
+  font-size: .94rem;
+  letter-spacing: -.01em;
+}
+
+.refund-policy__timeframes dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.refund-policy__timeframes dl > div {
+  min-width: 0;
+  padding: clamp(12px, 2.1vw, 24px);
+}
+
+.refund-policy__timeframes dl > div + div {
+  border-inline-start: 1px solid var(--refund-line);
+}
+
+.refund-policy__timeframes dt,
+.refund-policy__contact dt {
+  margin-bottom: 4px;
+  font-size: .8rem;
+}
+
+.refund-policy__timeframes dd {
+  color: var(--refund-accent);
+  font-size: clamp(.98rem, 1.9vw, 1.32rem);
+  font-weight: 640;
+  letter-spacing: -.025em;
+}
+
+.refund-policy__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--refund-gap);
+}
+
+.refund-policy__body,
+.refund-policy__aside {
+  display: grid;
+  gap: var(--refund-gap);
+  min-width: 0;
+}
+
+.refund-policy__panel {
+  min-width: 0;
+  padding: var(--refund-padding);
+}
+
+.refund-policy__checklist,
+.refund-policy__exclusions {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.refund-policy__checklist li,
+.refund-policy__exclusions li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  font-size: .91rem;
+}
+
+.refund-policy__checklist svg,
+.refund-policy__exclusions svg {
+  margin-top: 3px;
+  color: var(--refund-accent);
+}
+
+.refund-policy__exclusions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+}
+
+.refund-policy__exclusions li {
+  padding-block: 13px;
+  border-top: 1px solid var(--refund-line);
+}
+
+.refund-policy__exclusions p {
+  font-size: .87rem;
+}
+
+.refund-policy__steps {
+  display: grid;
+  gap: 16px;
+  padding-inline-start: 1.55rem;
+  list-style: decimal-leading-zero;
+}
+
+.refund-policy__steps li {
+  padding-inline-start: 6px;
+  font-size: .91rem;
+}
+
+.refund-policy__steps li::marker {
+  color: var(--refund-accent);
+  font-size: .81rem;
+  font-weight: 680;
+}
+
+.refund-policy__faqs details {
+  border-top: 1px solid var(--refund-line);
+}
+
+.refund-policy__faqs summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding-block: 10px;
+  font-size: .94rem;
+  font-weight: 570;
+  list-style: none;
+  cursor: pointer;
+}
+
+.refund-policy__faqs summary::-webkit-details-marker {
+  display: none;
+}
+
+.refund-policy__faqs summary svg {
+  flex: none;
+  color: var(--refund-accent);
+}
+
+.refund-policy__faqs details[open] svg {
+  rotate: 180deg;
+}
+
+.refund-policy__faqs p {
+  padding-bottom: 14px;
+  font-size: .9rem;
+}
+
+.refund-policy__contact dl > div {
+  padding-block: 10px;
+  border-top: 1px solid var(--refund-line);
+}
+
+.refund-policy__contact dd {
+  font-size: .92rem;
+  font-weight: 590;
+}
+
+.refund-policy__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.refund-policy__contact .refund-policy__actions {
+  margin-top: 13px;
+}
+
+.refund-policy__actions svg {
+  flex: none;
+}
+
+.refund-policy__secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid var(--refund-line);
+  border-radius: 999px;
+  color: var(--refund-accent);
+  font-size: .88rem;
+  font-weight: 630;
+  text-decoration: none;
+}
+
+.refund-policy__secondary:hover {
+  border-color: rgb(229 201 253 / 50%);
+}
+
+.refund-policy :where(a, summary):focus-visible {
+  outline: 2px solid var(--refund-accent);
+  outline-offset: 3px;
+}
+
+.refund-policy__summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px 20px;
+  margin-top: var(--refund-gap);
+}
+
+.refund-policy__summary h2 {
+  margin-bottom: 5px;
+}
+
+.refund-policy__summary .refund-policy__checklist {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 19px;
+  padding-top: 15px;
+  border-top: 1px solid var(--refund-line);
+}
+
+.refund-policy__updated {
+  margin-top: 18px;
+  color: var(--refund-muted);
+  font-size: .81rem;
+}
+
+@media (max-width: 740px) {
+  .refund-policy__layout,
+  .refund-policy__summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 570px) {
+  .refund-policy__timeframes dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .refund-policy__timeframes dl > div:nth-child(odd) {
+    border-inline-start: 0;
+  }
+
+  .refund-policy__timeframes dl > div:nth-child(n + 3) {
+    border-top: 1px solid var(--refund-line);
+  }
+}
+
+@media (max-width: 420px) {
+  .refund-policy__exclusions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

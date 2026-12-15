@@ -937,7 +937,7 @@ function HomeCards({
       style={{
         position: 'relative',
         width: '100%',
-        background: 'radial-gradient(circle at top, rgba(124,58,237,0.18) 0%, rgba(22,13,46,0.96) 45%, #0b0618 100%)',
+        background: 'radial-gradient(circle at top, rgb(48 25 83 / 68%), rgb(22 13 46 / 73%) 45%, rgb(11 6 24 / 76%))',
         paddingTop: isMobile ? '26px' : '40px',
         paddingBottom: isMobile ? '28px' : '40px',
         overflow: 'hidden',
@@ -950,7 +950,7 @@ function HomeCards({
           background: `
             radial-gradient(circle at 20% 30%, rgba(124,58,237,0.20), transparent 30%),
             radial-gradient(circle at 80% 35%, rgba(168,85,247,0.14), transparent 28%),
-            linear-gradient(180deg, rgba(22,13,46,0.20) 0%, rgba(11,6,24,0.30) 100%)
+            linear-gradient(180deg, rgb(22 13 46 / 10%), rgb(11 6 24 / 14%))
           `,
           pointerEvents: 'none',
         }}

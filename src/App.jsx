@@ -11,6 +11,7 @@ import Footer from "./components/layout/Footer";
 import WhatsAppButton from "./components/layout/WhatsAppButton";
 import ScrollToTop from "./components/layout/ScrollToTop";
 import LoadingSpinner from "./components/layout/LoadingSpinner";
+import SiteBackground from "./components/layout/SiteBackground";
 
 // Pages
 import HomePage from "./pages/HomePage";
@@ -24,7 +25,6 @@ import ReviewsPage from "./pages/ReviewPage";
 import RefundPolicy from "./pages/RefundPolicy";
 import TrackOrder from "./pages/TrackOrder";
 // Providers
-import { ProductsProvider } from "./context/ProductsContext";
 import { WhatsAppProvider } from "./context/WhatsAppContext";
 
 // Custom wrapper component for scroll handling
@@ -42,39 +42,38 @@ const RouteWrapper = ({ children }) => {
 function App() {
   return (
     <WhatsAppProvider>
-      <ProductsProvider>
-        <Router>
-          <ScrollToTop />
-          <div className="min-h-screen bg-gradient-to-b from-white to-gray-50 flex flex-col">
-            <Navbar />
+      <Router>
+        <ScrollToTop />
+        <div className="site-shell min-h-screen flex flex-col">
+          <SiteBackground />
+          <Navbar />
 
-            <main className="flex-grow">
-              <React.Suspense fallback={<LoadingSpinner fullScreen />}>
-                <RouteWrapper>
-                  <Routes>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/products" element={<ProductsPage />} />
-                    <Route path="/product/:id" element={<ProductDetail />} />
-                    <Route path="/track-order" element={<TrackOrder />} />
-                    <Route
-                      path="/solutions"
-                      element={<SoftwareSolutionsPage />}
-                    />
-                    <Route path="/about" element={<AboutPage />} />
-                    <Route path="/contact" element={<ContactPage />} />
-                    <Route path="/reviews" element={<ReviewsPage />} />
-                    <Route path="/refund-policy" element={<RefundPolicy />} />
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
-                </RouteWrapper>
-              </React.Suspense>
-            </main>
+          <main className="site-main flex-grow">
+            <React.Suspense fallback={<LoadingSpinner fullScreen />}>
+              <RouteWrapper>
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/products" element={<ProductsPage />} />
+                  <Route path="/product/:id" element={<ProductDetail />} />
+                  <Route path="/track-order" element={<TrackOrder />} />
+                  <Route
+                    path="/solutions"
+                    element={<SoftwareSolutionsPage />}
+                  />
+                  <Route path="/about" element={<AboutPage />} />
+                  <Route path="/contact" element={<ContactPage />} />
+                  <Route path="/reviews" element={<ReviewsPage />} />
+                  <Route path="/refund-policy" element={<RefundPolicy />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </RouteWrapper>
+            </React.Suspense>
+          </main>
 
-            <Footer />
-            <WhatsAppButton />
-          </div>
-        </Router>
-      </ProductsProvider>
+          <Footer />
+          <WhatsAppButton />
+        </div>
+      </Router>
     </WhatsAppProvider>
   );
 }
