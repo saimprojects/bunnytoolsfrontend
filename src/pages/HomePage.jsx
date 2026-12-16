@@ -28,7 +28,7 @@ export default function HomePage() {
         if (signal.aborted || snapshot === previous) return;
         previous = snapshot;
         setSelection({
-          circle: products.filter((product) => product.homepage_circle && product.main_image),
+          circle: products.filter((product) => product.homepage_circle && (product.circle_icon || product.main_image)),
           featured: products.filter((product) => product.featured),
           status: 'ready',
         });

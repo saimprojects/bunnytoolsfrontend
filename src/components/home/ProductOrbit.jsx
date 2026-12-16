@@ -1,18 +1,21 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { makeOrbit, orbitPosition } from './orbitPath';
 import './ProductOrbit.css';
 
 const apiBase = new URL(import.meta.env.VITE_API_BASE_URL, window.location.origin);
 
-function OrbitImage({ image, eager }) {
-  const source = new URL(image, apiBase);
+function OrbitImage({ product, eager }) {
+  const [failedIcon, setFailedIcon] = useState(null);
+  const showIcon = product.circle_icon && product.circle_icon !== failedIcon;
+  const source = new URL(showIcon ? product.circle_icon : product.main_image, apiBase);
   if (source.hostname === 'res.cloudinary.com') source.protocol = 'https:';
   const thumbnail = source.hostname === 'res.cloudinary.com'
     ? source.href.replace('/image/upload/', '/image/upload/c_limit,w_320,q_auto,f_auto/')
     : source.href;
   return (
     <img
+      className={showIcon ? 'product-orbit__icon' : undefined}
       src={thumbnail}
       alt=""
       draggable={false}
@@ -20,6 +23,7 @@ function OrbitImage({ image, eager }) {
       loading={eager ? 'eager' : 'lazy'}
       onError={(event) => {
         if (event.currentTarget.src !== source.href) event.currentTarget.src = source.href;
+        else if (showIcon && product.main_image) setFailedIcon(product.circle_icon);
       }}
     />
   );
@@ -141,7 +145,7 @@ export default function ProductOrbit({ products }) {
           draggable={false}
         >
           <span className="product-orbit__frame">
-            <OrbitImage image={product.main_image} eager={index < 10} />
+            <OrbitImage product={product} eager={index < 10} />
           </span>
           <span className="product-orbit__title" aria-hidden="true">{product.title}</span>
         </Link>
