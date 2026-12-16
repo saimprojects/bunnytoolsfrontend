@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import './Hero.css';
+import ProductOrbit from './ProductOrbit';
 
 const heroPhrases = [
   'ChatGPT',
@@ -10,9 +11,10 @@ const heroPhrases = [
   'Gemini',
 ];
 
-export default function Hero() {
+export default function Hero({ products, loading }) {
   return (
-    <section className="store-hero" aria-labelledby="store-hero-title">
+    <section className={products.length || loading ? 'store-hero store-hero--orbit' : 'store-hero'} aria-labelledby="store-hero-title">
+      {products.length > 0 && <ProductOrbit products={products} />}
       <div className="store-hero__content">
         <h1 id="store-hero-title" aria-label="Go pro with Bunny Tools">
           Go pro with

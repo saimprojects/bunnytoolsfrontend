@@ -50,6 +50,12 @@ async function request(path, options = {}) {
    PRODUCTS API METHODS
    ========================= */
 
+export async function getHomepageProducts({ signal } = {}) {
+  const products = await request('/api/products/homepage/', { signal, cache: 'no-store' });
+  if (!Array.isArray(products)) throw new Error('Invalid homepage catalog');
+  return products;
+}
+
 export async function getProducts({ signal } = {}) {
   try {
     const data = await request("/api/products/", { signal });

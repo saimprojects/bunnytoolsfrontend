@@ -1,13 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Package, Pause, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { getProductsPage } from '../../api/api';
 import { formatProductPrice, productStockLabel } from '../products/productAvailability';
 import './ProductShowcase.css';
 
 const motionPreference = '(prefers-reduced-motion: reduce)';
 const apiBase = new URL(import.meta.env.VITE_API_BASE_URL, window.location.origin);
-const loadingState = { products: [], status: 'loading' };
 
 function ShowcaseCard({ product, copy }) {
   const image = product.main_image || product.images?.find(({ image }) => image)?.image;
@@ -122,9 +120,7 @@ function ShowcaseRow({ products, speed, looping, running }) {
   );
 }
 
-export default function ProductShowcase() {
-  const [{ products, status }, setLoadState] = useState(loadingState);
-  const [loadAttempt, setLoadAttempt] = useState(0);
+export default function ProductShowcase({ products, onRetry }) {
   const sectionRef = useRef(null);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -133,26 +129,6 @@ export default function ProductShowcase() {
     ? [products.filter((_, index) => index % 2 === 0), products.filter((_, index) => index % 2 === 1)]
     : [products];
   const looping = !reducedMotion && products.length > 1;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    getProductsPage({ ordering: 'newest', pageSize: 10, signal })
-      .then(({ products }) => {
-        if (!signal.aborted) setLoadState({ products, status: 'ready' });
-      })
-      .catch(() => {
-        if (!signal.aborted) setLoadState({ products: [], status: 'error' });
-      });
-
-    return () => controller.abort();
-  }, [loadAttempt]);
-
-  function retryLoad() {
-    setLoadState(loadingState);
-    setLoadAttempt((attempt) => attempt + 1);
-  }
 
   useEffect(() => {
     const query = window.matchMedia(motionPreference);
@@ -204,10 +180,8 @@ export default function ProductShowcase() {
         </div>
       ) : (
         <div className="product-showcase__status">
-          <p role="status">
-            {status === 'loading' ? 'Loading subscriptions…' : status === 'error' ? 'Subscriptions could not load.' : 'No subscriptions to show right now.'}
-          </p>
-          {status !== 'loading' && <button type="button" className="product-showcase__retry" onClick={retryLoad}>Retry</button>}
+          <p role="status">Subscriptions could not load.</p>
+          <button type="button" className="product-showcase__retry" onClick={onRetry}>Retry</button>
         </div>
       )}
     </section>

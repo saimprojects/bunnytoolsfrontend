@@ -92,6 +92,10 @@
   padding-inline: var(--showcase-gutter);
 }
 
+.product-showcase__card:only-child {
+  margin-inline: auto;
+}
+
 .product-showcase__card {
   position: relative;
   display: block;
