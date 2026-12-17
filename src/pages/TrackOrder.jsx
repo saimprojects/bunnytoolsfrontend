@@ -55,6 +55,7 @@ function OrderDetails({ order }) {
           <h4>Subscription</h4>
           <dl>
             <div><dt>Tool</dt><dd>{order.product_details?.title || 'Product'}</dd></div>
+            {order.variant_label && <div><dt>Option</dt><dd>{order.variant_label}</dd></div>}
             {hasPlan && <div><dt>Plan</dt><dd>{order.plan_details.title}</dd></div>}
             {hasPlan && order.plan_details.duration_months != null && (
               <div>

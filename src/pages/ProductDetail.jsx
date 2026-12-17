@@ -1,6 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronRight, ImageOff } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { FaWhatsapp } from 'react-icons/fa';
+import { useWhatsApp } from '../context/WhatsAppContext';
+import { productOptions, selectedOffer, updateOffer, whatsappOrderUrl } from '../components/products/variantSelection';
 import ImageGallery from '../components/products/ImageGallery';
 import ReviewList from '../components/products/ReviewList';
 import ProductCard from '../components/products/ProductCard';
@@ -18,7 +21,10 @@ export default function ProductDetail() {
 
 function ProductDetailContent({ id }) {
   const navigate = useNavigate();
-  const [product, setProduct] = useState(null);
+  const [listing, setListing] = useState(null);
+  const [variantId, setVariantId] = useState(null);
+  const { whatsappNumber, error: whatsappError, loading: whatsappLoading } = useWhatsApp();
+  const product = selectedOffer(listing, variantId);
   const [loading, setLoading] = useState(true);
   const [bankAccounts, setBankAccounts] = useState([]);
   const [bankLoading, setBankLoading] = useState(true);
@@ -36,10 +42,15 @@ function ProductDetailContent({ id }) {
 
     getProductById(id, { signal })
       .then((data) => {
-        if (!signal.aborted) setProduct(data);
+        if (signal.aborted) return;
+        setListing(data);
+        const requested = Number(new URLSearchParams(window.location.search).get('variant'));
+        const option = data?.variants?.find((item) => item.id === requested);
+        const fallback = !data?.can_purchase && data?.variants?.find((item) => item.can_purchase);
+        setVariantId(option?.id ?? fallback?.id ?? null);
       })
       .catch(() => {
-        if (!signal.aborted) setProduct(null);
+        if (!signal.aborted) setListing(null);
       })
       .finally(() => {
         if (!signal.aborted) setLoading(false);
@@ -74,11 +85,12 @@ function ProductDetailContent({ id }) {
 
     try {
       const { price, stock_count, in_stock, unlimited_stock, can_purchase } =
-        await getProductAvailability(id, { signal });
+        await getProductAvailability(id, { signal, variantId });
       if (signal.aborted) return;
 
-      const checkedProduct = { ...product, price, stock_count, in_stock, unlimited_stock, can_purchase };
-      setProduct(checkedProduct);
+      const availability = { price, stock_count, in_stock, unlimited_stock, can_purchase };
+      const checkedProduct = { ...product, ...availability };
+      setListing((current) => updateOffer(current, variantId, availability));
       if (can_purchase !== true) {
         setPurchaseNotice(stock_count === 0 ? 'This product just went out of stock.' : 'This product is currently unavailable for purchase.');
       } else if (Number(price) !== Number(product.price)) {
@@ -122,7 +134,10 @@ function ProductDetailContent({ id }) {
   const relatedProducts = allProducts.filter((item) => item.id !== product.id).slice(0, 4);
   const price = formatProductPrice(product.price);
   const canPurchase = product.can_purchase === true && price !== null;
-  let checkoutLabel = 'Proceed to Payment';
+  const options = productOptions(listing);
+  const orderPage = window.location.origin + window.location.pathname + (variantId ? '?variant=' + variantId : '');
+  const whatsappUrl = whatsappOrderUrl(whatsappError ? null : whatsappNumber, product, price, orderPage);
+  let checkoutLabel = 'Call to Action';
   if (!canPurchase) checkoutLabel = product.stock_count === 0 ? 'Out of stock' : 'Purchase unavailable';
   else if (bankLoading) checkoutLabel = 'Loading payment options…';
   else if (checkingAvailability) checkoutLabel = 'Checking price and stock…';
@@ -169,9 +184,31 @@ function ProductDetailContent({ id }) {
           </div>
 
           <section className="product-detail__purchase" aria-labelledby="purchase-title">
-            <h2 id="purchase-title">Price and availability</h2>
+            <h2 id="purchase-title">{options.length ? 'Choose your plan' : 'Price and availability'}</h2>
+            {options.length > 0 && (
+              <fieldset className="product-options" aria-labelledby="purchase-title" disabled={checkingAvailability}>
+                {options.map((option) => (
+                  <label key={option.id ?? 'base'} className="product-option" data-selected={variantId === option.id}>
+                    <input
+                      type="radio"
+                      name="variant"
+                      checked={variantId === option.id}
+                      onChange={() => {
+                        setVariantId(option.id);
+                        setPurchaseNotice('');
+                      }}
+                    />
+                    <span>
+                      <strong>{option.label}</strong>
+                      <small>{productStockLabel(option)}</small>
+                    </span>
+                    <b>{formatProductPrice(option.price) ?? 'Unavailable'}</b>
+                  </label>
+                ))}
+              </fieldset>
+            )}
             <div className="product-detail__checkout">
-              <dl className="product-detail__availability">
+              <dl className="product-detail__availability" aria-live="polite">
                 <div>
                   <dt>Stock</dt>
                   <dd data-in-stock={product.in_stock === true}>{productStockLabel(product)}</dd>
@@ -190,6 +227,19 @@ function ProductDetailContent({ id }) {
                 {checkoutLabel}
                 {canPurchase && !bankLoading && !checkingAvailability && <ArrowRight aria-hidden="true" size={18} />}
               </button>
+              <a
+                className="product-detail__whatsapp"
+                href={checkingAvailability ? undefined : whatsappUrl || undefined}
+                aria-disabled={!whatsappUrl || checkingAvailability}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FaWhatsapp aria-hidden="true" size={19} />
+                Order on WhatsApp
+              </a>
+              {canPurchase && !whatsappLoading && !whatsappUrl && (
+                <p>WhatsApp unavailable. <Link to="/contact">Contact support</Link></p>
+              )}
               <div role="status">
                 {purchaseNotice ? <p className="product-detail__purchase-notice">{purchaseNotice}</p>
                   : canPurchase && <p>Access is activated after payment verification.</p>}

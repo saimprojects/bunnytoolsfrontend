@@ -85,9 +85,10 @@ export async function getProductById(id, { signal } = {}) {
   return request(`/api/products/${encodeURIComponent(id)}/`, { signal });
 }
 
-export async function getProductAvailability(id, { signal } = {}) {
+export async function getProductAvailability(id, { signal, variantId } = {}) {
   if (!id) throw new Error('Product ID is required');
-  return request(`/api/products/${encodeURIComponent(id)}/availability/`, { signal, cache: 'no-store' });
+  const query = variantId == null ? '' : '?variant=' + encodeURIComponent(variantId);
+  return request(`/api/products/${encodeURIComponent(id)}/availability/${query}`, { signal, cache: 'no-store' });
 }
 
 export async function getCategories({ signal } = {}) {
@@ -174,7 +175,7 @@ export async function createOrder(orderData) {
     
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      const fieldErrors = ['detail', 'product', 'stock_count', 'amount', 'plan', 'non_field_errors']
+      const fieldErrors = ['detail', 'product', 'variant', 'stock_count', 'amount', 'plan', 'non_field_errors']
         .flatMap((field) => errorData?.[field] ?? []);
       const message = fieldErrors.find((error) => typeof error === 'string' && error.trim());
       throw new Error(message || `HTTP ${response.status}`);

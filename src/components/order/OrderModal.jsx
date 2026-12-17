@@ -176,6 +176,7 @@ const OrderModal = ({ isOpen, onClose, product, selectedPlan, bankAccounts, onSu
       orderData.append('customer_phone', formData.customer_phone);
       orderData.append('customer_address', 'Not provided');
       orderData.append('product', product.id);
+      if (product.variantId != null) orderData.append('variant', product.variantId);
       if (selectedPlan) {
         orderData.append('plan', selectedPlan.id);
       }
@@ -240,7 +241,7 @@ const OrderModal = ({ isOpen, onClose, product, selectedPlan, bankAccounts, onSu
             </button>
           </div>
           <div className="checkout-product">
-            <span>{product.title}{selectedPlan && ' · ' + selectedPlan.title}</span>
+            <span>{product.title}{product.variantLabel && ' · ' + product.variantLabel}{selectedPlan && ' · ' + selectedPlan.title}</span>
             <strong>{total}</strong>
           </div>
           <ol className="checkout-steps" aria-label="Checkout progress">
