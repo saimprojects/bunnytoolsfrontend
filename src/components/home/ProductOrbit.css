@@ -1,5 +1,5 @@
 .store-hero.store-hero--orbit {
-  --card-size: clamp(78px, 9.4vw, 148px);
+  --card-size: clamp(64px, 7.4vw, 112px);
   --orbit-start: clamp(94px, 7.3vw, 116px);
   min-height: clamp(625px, 81svh, 825px);
   padding-block: calc(var(--orbit-start) + var(--card-size) + 65px) clamp(64px, 9vh, 104px);
@@ -28,7 +28,11 @@
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
   text-decoration: none;
-  outline: none;
+}
+
+.product-orbit__card:focus-visible {
+  outline: 2px solid #debdff;
+  outline-offset: 3px;
 }
 
 .product-orbit__frame {
@@ -36,14 +40,9 @@
   inset: 0;
   display: block;
   padding: clamp(3px, 0.34vw, 6px);
-  border-radius: inherit;
-  background: linear-gradient(145deg, #ede1ff99, #e7d3ff24 25%, #120d1c91 65%, #d1b2ff82);
-  box-shadow:
-    inset 0 1px 1px #ffffff70, inset 0 -1px 1px #efdfff36,
-    0 12px 24px -8px #000b, 0 0 40px -12px #8645ca55;
   rotate: var(--tilt, 0deg);
   transform: scale(var(--depth, 1));
-  transition: transform 220ms ease-out, box-shadow 220ms ease-out;
+  transition: transform 220ms ease-out;
   pointer-events: none;
 }
 
@@ -53,22 +52,12 @@
   height: 100%;
   object-fit: cover;
   border-radius: 21%;
-  background: #251c31;
 }
 
 .product-orbit__frame .product-orbit__icon {
   object-fit: contain;
-  padding: 15%;
-  background: radial-gradient(ellipse at 30% 12%, #fff, #f1edf7 55%, #d9d0e6);
-  box-shadow: inset 0 1px 2px #fff, inset 0 -2px 5px #58377727;
-}
-
-.product-orbit__frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(135deg, #fff2, transparent 42%, transparent 75%, #cda5ff13);
+  padding: 12.5%;
+  border-radius: 0;
 }
 
 .product-orbit__title {
@@ -99,7 +88,6 @@
 
 .product-orbit__card:is(:hover, :focus-visible) .product-orbit__frame {
   transform: scale(1.065);
-  box-shadow: inset 0 0 0 2px #debdff, 0 8px 36px #19043380, 0 0 42px -8px #af6dff88;
 }
 
 .product-orbit__card:is(:hover, :focus-visible) .product-orbit__title {
@@ -115,7 +103,7 @@
 
 @media (max-width: 560px) {
   .store-hero.store-hero--orbit {
-    --card-size: clamp(53px, 16vw, 76px);
+    --card-size: clamp(48px, 13.5vw, 64px);
     --orbit-start: 125px;
     min-height: 0;
     padding-top: calc(var(--orbit-start) + var(--card-size) + 48px);
