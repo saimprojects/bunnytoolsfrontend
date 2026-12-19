@@ -66,8 +66,30 @@ export async function getProducts({ signal } = {}) {
   }
 }
 
-export async function getProductsPage({ page = 1, pageSize = 12, ordering, category, search, minPrice, maxPrice, signal } = {}) {
-  const params = new URLSearchParams({ page, page_size: pageSize });
+// Only share the default Tools page. Filtered requests remain individually cancellable.
+let firstPage;
+export function getProductsPage(options = {}) {
+  const { page = 1, pageSize = 12, ordering = 'newest', category, search, minPrice, maxPrice } = options;
+  const priceFiltered = [minPrice, maxPrice].some((value) => value != null && value !== '');
+  if (page !== 1 || pageSize !== 12 || ordering !== 'newest' || category || search || priceFiltered) {
+    return fetchProductCards(options);
+  }
+  if (!firstPage || Date.now() >= firstPage.expires) {
+    const promise = fetchProductCards({ ordering });
+    firstPage = { promise, expires: Date.now() + 15000 };
+    promise.catch(() => {
+      if (firstPage?.promise === promise) firstPage = null;
+    });
+  }
+  return firstPage.promise;
+}
+
+export function preloadTools() {
+  if (!navigator.connection?.saveData) getProductsPage().catch(() => {});
+}
+
+async function fetchProductCards({ page = 1, pageSize = 12, ordering, category, search, minPrice, maxPrice, signal }) {
+  const params = new URLSearchParams({ page, page_size: pageSize, view: 'cards' });
   if (ordering) params.set('ordering', ordering);
   if (category) params.set('category', category);
   if (search) params.set('search', search);

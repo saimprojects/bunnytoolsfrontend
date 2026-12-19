@@ -9,7 +9,7 @@ import ReviewList from '../components/products/ReviewList';
 import ProductCard from '../components/products/ProductCard';
 import { formatProductPrice, productStockLabel } from '../components/products/productAvailability';
 import { OrderModal, SuccessModal } from '../components/order';
-import { getProductAvailability, getProductById, getBankAccounts, getProducts } from '../api/api';
+import { getProductAvailability, getProductById, getBankAccounts, getProductsPage } from '../api/api';
 import './ProductDetail.css';
 
 const ProductDescription = lazy(() => import('../components/products/ProductDescription'));
@@ -60,8 +60,10 @@ function ProductDetailContent({ id }) {
       setBankAccounts(accounts.filter((account) => account.is_active));
       setBankLoading(false);
     });
-    getProducts({ signal }).then((products) => {
+    getProductsPage().then(({ products }) => {
       if (!signal.aborted) setAllProducts(products);
+    }).catch(() => {
+      if (!signal.aborted) setAllProducts([]);
     });
 
     return () => {
@@ -137,7 +139,7 @@ function ProductDetailContent({ id }) {
   const options = productOptions(listing);
   const orderPage = window.location.origin + window.location.pathname + (variantId ? '?variant=' + variantId : '');
   const whatsappUrl = whatsappOrderUrl(whatsappError ? null : whatsappNumber, product, price, orderPage);
-  let checkoutLabel = 'Call to Action';
+  let checkoutLabel = 'Get Your Now!';
   if (!canPurchase) checkoutLabel = product.stock_count === 0 ? 'Out of stock' : 'Purchase unavailable';
   else if (bankLoading) checkoutLabel = 'Loading payment options…';
   else if (checkingAvailability) checkoutLabel = 'Checking price and stock…';

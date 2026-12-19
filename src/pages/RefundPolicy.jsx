@@ -1,9 +1,9 @@
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, Info, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { supportEmail as email } from '../support';
 import './StoreUtility.css';
 import './RefundPolicy.css';
 
-const email = 'usmanfrombunny@gmail.com';
 const whatsappNumber = '+923446969962';
 const whatsappUrl = `https://wa.me/${whatsappNumber.slice(1)}`;
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, Copy, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getWhatsAppNumber } from '../api/api';
+import { supportEmail } from '../support';
 import './SupportPages.css';
 
 const defaultMessage = "Hello Bunny Tools! I'm interested in your software products and would like more information.";
@@ -54,7 +55,7 @@ export default function ContactPage() {
           <p>Ask about a subscription, get a quote, or get help accessing your software.</p>
 
           <div className="support-storefront__alternatives" role="group" aria-label="Other ways to get help">
-            <a href="mailto:support@bunnytools.com">Email support <ArrowUpRight size={17} aria-hidden="true" /></a>
+            <a href={`mailto:${supportEmail}`}>{supportEmail} <ArrowUpRight size={17} aria-hidden="true" /></a>
             {phone && <a href={'tel:+' + phone}>Call support <ArrowUpRight size={17} aria-hidden="true" /></a>}
             <Link to="/track-order">Track an order <ArrowUpRight size={17} aria-hidden="true" /></Link>
           </div>

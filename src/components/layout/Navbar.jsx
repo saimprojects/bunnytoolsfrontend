@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import bunnyLogo from '../../../logo.ico';
+import { preloadTools } from '../../api/api';
 import './Navbar.css';
 
 const links = [
@@ -93,6 +94,8 @@ export default function Navbar() {
             <li key={to}>
               <Link
                 to={to}
+                onPointerEnter={to === '/products' ? preloadTools : undefined}
+                onFocus={to === '/products' ? preloadTools : undefined}
                 className="bunny-nav__link"
                 aria-current={index === selectedIndex ? (isProductDetail ? 'location' : 'page') : undefined}
               >
@@ -102,7 +105,7 @@ export default function Navbar() {
           ))}
         </ul>
       </nav>
-      <Link to="/products" className="bunny-header__order">
+      <Link to="/products" className="bunny-header__order" onPointerEnter={preloadTools} onFocus={preloadTools}>
         Order Now
       </Link>
     </header>

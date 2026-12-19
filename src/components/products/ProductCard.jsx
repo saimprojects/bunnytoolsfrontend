@@ -1,20 +1,9 @@
 import { useState } from 'react';
-import { ArrowUpRight, Heart, Package, Star } from 'lucide-react';
+import { ArrowUpRight, Heart, Star } from 'lucide-react';
+import ProductMedia from './ProductMedia';
 import { Link } from 'react-router-dom';
 import { formatProductPrice, productStockLabel } from './productAvailability';
 import './ProductCard.css';
-
-const apiBase = new URL(import.meta.env.VITE_API_BASE_URL || '/', window.location.origin);
-
-function getImage(product) {
-  const image = product.main_image || product.images?.find((entry) => entry.is_main)?.image || product.images?.[0]?.image;
-  if (!image) return null;
-  try {
-    return new URL(image, apiBase).href;
-  } catch {
-    return null;
-  }
-}
 
 function getReviewSummary(product) {
   const ratings = (product.reviews ?? []).map(({ rating }) => Number(rating))
@@ -32,10 +21,8 @@ function getReviewSummary(product) {
   };
 }
 
-export default function ProductCard({ product, featured = false }) {
+export default function ProductCard({ product, featured = false, priority = false }) {
   const [saved, setSaved] = useState(false);
-  const [failedImage, setFailedImage] = useState(null);
-  const image = getImage(product);
   const reviews = getReviewSummary(product);
   const price = formatProductPrice(product.price);
   const previousPrice = Number(product.price) < Number(product.original_price)
@@ -53,12 +40,7 @@ export default function ProductCard({ product, featured = false }) {
 
   return (
     <article className="product-tile">
-      <div className="product-tile__media">
-        {image && image !== failedImage ? (
-          <img src={image} alt="" loading="lazy" decoding="async" onError={() => setFailedImage(image)} />
-        ) : (
-          <span className="product-tile__placeholder" aria-hidden="true"><Package size={38} /></span>
-        )}
+      <ProductMedia product={product} priority={priority}>
         {badge && <span className="product-tile__badge">{badge}</span>}
         <button
           className="product-tile__save"
@@ -69,7 +51,7 @@ export default function ProductCard({ product, featured = false }) {
         >
           <Heart aria-hidden="true" size={17} fill={saved ? 'currentColor' : 'none'} />
         </button>
-      </div>
+      </ProductMedia>
       <div className="product-tile__body">
         {product.categories?.length > 0 && (
           <ul className="product-tile__categories" aria-label="Categories">

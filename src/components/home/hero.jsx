@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { preloadTools } from '../../api/api';
 import './Hero.css';
 import ProductOrbit from './ProductOrbit';
 
@@ -28,7 +29,7 @@ export default function Hero({ products, loading }) {
         </h1>
         <p className="store-hero__summary">AI, design &amp; video subscriptions.</p>
         <div className="store-hero__actions">
-          <Link to="/products" className="store-hero__browse">
+          <Link to="/products" className="store-hero__browse" onPointerEnter={preloadTools} onFocus={preloadTools}>
             Browse plans
             <ArrowUpRight aria-hidden="true" size={17} />
           </Link>

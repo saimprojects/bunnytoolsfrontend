@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getHomepageProducts } from '../api/api';
+import { getHomepageProducts, preloadTools } from '../api/api';
 import Hero from '../components/home/hero';
 import OfficialSubscriptions from '../components/home/OfficialSubscriptions';
 import ProductShowcase from '../components/home/ProductShowcase';
@@ -12,6 +12,10 @@ const initialSelection = { circle: [], featured: [], status: 'loading' };
 export default function HomePage() {
   const [{ circle, featured, status }, setSelection] = useState(initialSelection);
   const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (status === 'ready') preloadTools();
+  }, [status]);
 
   useEffect(() => {
     const controller = new AbortController();

@@ -1,15 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Package, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, Pause, Play } from 'lucide-react';
+import ProductMedia from '../products/ProductMedia';
 import { Link } from 'react-router-dom';
+import { preloadTools } from '../../api/api';
 import { formatProductPrice, productStockLabel } from '../products/productAvailability';
 import './ProductShowcase.css';
 
 const motionPreference = '(prefers-reduced-motion: reduce)';
-const apiBase = new URL(import.meta.env.VITE_API_BASE_URL, window.location.origin);
 
 function ShowcaseCard({ product, copy }) {
-  const image = product.main_image || product.images?.find(({ image }) => image)?.image;
-  const [failedImage, setFailedImage] = useState(null);
   const price = formatProductPrice(product.price);
 
   return (
@@ -20,19 +19,7 @@ function ShowcaseCard({ product, copy }) {
       tabIndex={copy ? -1 : undefined}
       draggable={false}
     >
-      {image && failedImage !== image ? (
-        <img
-          className="product-showcase__image"
-          src={new URL(image, apiBase).href}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          onError={() => setFailedImage(image)}
-        />
-      ) : (
-        <div className="product-showcase__placeholder" aria-hidden="true"><Package /></div>
-      )}
+      <ProductMedia product={product} />
       <span className="product-showcase__caption">
         <strong>{product.title}</strong>
         <small>
@@ -160,7 +147,7 @@ export default function ProductShowcase({ products, onRetry }) {
               {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
             </button>
           )}
-          <Link className="product-showcase__browse" to="/products">
+          <Link className="product-showcase__browse" to="/products" onPointerEnter={preloadTools} onFocus={preloadTools}>
             View all tools <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
         </div>

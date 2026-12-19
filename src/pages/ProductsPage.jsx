@@ -243,7 +243,9 @@ export default function ProductsPage() {
           )}
           {visibleProducts.length > 0 && (
             <div className="catalog-page__grid">
-              {visibleProducts.map((product) => <ProductCard key={product.id} product={product} />)}
+              {visibleProducts.map((product, index) => (
+                <ProductCard key={product.id} product={product} priority={index < 3} />
+              ))}
             </div>
           )}
           {currentCatalog?.hasMore && (
